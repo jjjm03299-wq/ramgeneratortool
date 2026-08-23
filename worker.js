@@ -2,7 +2,7 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
-    // Serve an HTML page at the root to generate secret keys in-browser using Web Crypto
+    // Serve HTML key generator at the root
     if (url.pathname === "/" || url.pathname === "") {
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -40,7 +40,6 @@ export default {
       });
     }
 
-    // Only allow POST requests for the API routes
     if (request.method !== 'POST') {
       return new Response(JSON.stringify({ error: "Method Not Allowed. Use POST." }), {
         status: 405,
@@ -50,22 +49,23 @@ export default {
 
     const authHeader = request.headers.get("Authorization");
 
-    // Check for missing auth header -> Return 401 response
     if (!authHeader) {
       return new Response(JSON.stringify({
         message: "You did not provide an API key. You need to provide your API key in the Authorization header, using Bearer auth (e.g. 'Authorization: Bearer YOUR_SECRET_KEY')."
       }), { status: 401, headers: { "Content-Type": "application/json" } });
     }
 
-    // Check for invalid auth header -> Return 400 response
-    if (!authHeader.startsWith("Bearer sk_test_")) {
+    // Extract the token part after "Bearer "
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+
+    // Strict validation: Must start with sk_test_ AND have actual content following it
+    if (!token.startsWith("sk_test_") || token.length <= 8) {
       return new Response(JSON.stringify({
         message: "Invalid API key."
       }), { status: 400, headers: { "Content-Type": "application/json" } });
     }
 
-    // Success -> Return get-ram JSON payload
-    if (url.pathname.includes("get-ram.json")) {
+    if (url.pathname.includes("get-ram")) {
       return new Response(JSON.stringify({
         ram_mb: 1024,
         available: true,
