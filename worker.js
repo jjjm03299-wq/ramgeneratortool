@@ -2,7 +2,7 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
-    // Serve an HTML page at the root to generate secret keys in-browser
+    // Serve an HTML page at the root to generate secret keys in-browser using Web Crypto
     if (url.pathname === "/" || url.pathname === "") {
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -40,7 +40,7 @@ export default {
       });
     }
 
-    // Only allow POST requests for the API endpoints
+    // Only allow POST requests for the API routes
     if (request.method !== 'POST') {
       return new Response(JSON.stringify({ error: "Method Not Allowed. Use POST." }), {
         status: 405,
